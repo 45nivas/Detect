@@ -1,0 +1,19 @@
+# Ignore Virtual Environments
+.venv/
+venv/
+env/
+__pycache__/
+*.pyc
+
+# Ignore Generated Outputs
+*.png
+*.jpg
+*.json
+worker_movement_logs.json
+traffic_analysis_report.png
+
+# Ignore Large Inputs/Binaries (Optional, keep ONNX if <100MB)
+*.zip
+*.tar.gz
+*.engine
+*.cache

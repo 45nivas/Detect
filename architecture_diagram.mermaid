@@ -1,0 +1,35 @@
+graph TD
+    subgraph Edge_Device [Jetson Orin Nano]
+        direction TB
+        Cam1[Camera 1] --> |RTSP| Mux[Stream Muxer]
+        Cam2[Camera 2] --> |RTSP| Mux
+        
+        %% Corrected Flow: Inference FIRST, Stitching LATER
+        Mux --> |Batched Raw Frames| PGIE[Object Detection - PeopleNet INT8]
+        PGIE --> Tracker[NvDCF Tracker]
+        Tracker --> SGIE[Segmentation - Walkway Analysis]
+        
+        SGIE --> Probe{Safety Probe Logic}
+        
+        %% Branching after logic
+        Probe -- Metadata --> Broker[Message Broker / Redis]
+        
+        %% Stitching is for Display Only
+        Probe --> Stitch[Panoramic Stitching / Tiling]
+        Stitch --> |Overlay Bboxes| Alert[OSD Alert + Audio]
+    end
+
+    subgraph Cloud / Server
+        Broker --> |JSON| Storage[Time-Series DB]
+        Storage --> Analytics[DBSCAN Clustering Script]
+        Analytics --> Dashboard[Safety Heatmap]
+        
+        TAO[TAO Toolkit] --> |Retrain Model| Registry[Model Registry]
+        Registry --> |OTA Update| Edge Device
+    end
+
+    classDef green fill:#d1e7dd,stroke:#0f5132,stroke-width:2px;
+    classDef red fill:#f8d7da,stroke:#842029,stroke-width:2px;
+    
+    class PGIE,SGIE green
+    class Probe,Analytics red
